@@ -50,7 +50,7 @@ func New(options ...RouterOption) *Router {
 		mux:      http.NewServeMux(),
 		basePath: "/",
 		ErrHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		},
 	}
 
