@@ -175,11 +175,11 @@ msgstr "请求提取"
 #: ../../api.rst:152
 msgid ""
 "The root ``hx`` package provides shortcut aliases for the request "
-"extractor types in ``httpx``. Applications can use ``hx.FromPath``, "
+"extractor types in ``httpx/extractor``. Applications can use ``hx.FromPath``, "
 "``hx.FromQuery``, ``hx.FromHeader``, ``hx.FromForm``, and "
 "``hx.FromCookie`` directly."
 msgstr ""
-"根包 ``hx`` 为 ``httpx`` 中的请求提取器提供了快捷别名。应用可以直接使用 "
+"根包 ``hx`` 为 ``httpx/extractor`` 中的请求提取器提供了快捷别名。应用可以直接使用 "
 "``hx.FromPath``、``hx.FromQuery``、``hx.FromHeader``、``hx.FromForm`` 和 "
 "``hx.FromCookie``。"
 

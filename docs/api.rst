@@ -150,7 +150,7 @@ Request Extraction
 ------------------
 
 The root ``hx`` package provides shortcut aliases for the request extractor
-types in ``httpx``. Applications can use ``hx.FromPath``, ``hx.FromQuery``,
+types in ``httpx/extractor``. Applications can use ``hx.FromPath``, ``hx.FromQuery``,
 ``hx.FromHeader``, ``hx.FromForm``, and ``hx.FromCookie`` directly.
 
 FromPath
