@@ -10,6 +10,8 @@ import (
 	"strconv"
 )
 
+var stringType = reflect.TypeFor[string]()
+
 // Common errors returned while decoding form values.
 var (
 	ErrPointerRequired = errors.New("form: destination must be a pointer")
@@ -119,7 +121,7 @@ func bindSlice(field reflect.Value, formValue []string) error {
 		return ErrTooManyFields
 	}
 
-	if field.Type().Elem().Kind() == reflect.String {
+	if field.Type().Elem() == stringType {
 		field.Set(reflect.ValueOf(formValue))
 		return nil
 	}
