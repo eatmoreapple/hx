@@ -1,8 +1,10 @@
 package form
 
 import (
+	"errors"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -33,6 +35,54 @@ func TestUnmarshal(t *testing.T) {
 	}
 	if got.Default != "value" {
 		t.Fatalf("expected default value %q, got %q", "value", got.Default)
+	}
+}
+
+func TestUnmarshalScalarValues(t *testing.T) {
+	type Count uint16
+	type fields struct {
+		Delta   int8
+		Count   Count
+		Ratio   float32
+		Enabled bool
+	}
+	var got fields
+	values := url.Values{
+		"Delta":   {"-128"},
+		"Count":   {"65535"},
+		"Ratio":   {"1.25"},
+		"Enabled": {"true"},
+	}
+	if err := Unmarshal(values, &got); err != nil {
+		t.Fatal(err)
+	}
+	want := fields{Delta: -128, Count: 65535, Ratio: 1.25, Enabled: true}
+	if got != want {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+
+	for key := range values {
+		values.Set(key, "")
+	}
+	if err := Unmarshal(values, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got != (fields{}) {
+		t.Fatalf("expected empty values to clear all fields, got %+v", got)
+	}
+}
+
+func TestUnmarshalNumericOverflow(t *testing.T) {
+	for key, value := range map[string]string{"Delta": "128", "Count": "65536", "Ratio": "1e39"} {
+		var got struct {
+			Delta int8
+			Count uint16
+			Ratio float32
+		}
+		err := Unmarshal(url.Values{key: {value}}, &got)
+		if !errors.Is(err, strconv.ErrRange) {
+			t.Errorf("%s=%s: got %v, want a range error", key, value, err)
+		}
 	}
 }
 
