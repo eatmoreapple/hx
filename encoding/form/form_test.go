@@ -2,6 +2,7 @@ package form
 
 import (
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -32,6 +33,20 @@ func TestUnmarshal(t *testing.T) {
 	}
 	if got.Default != "value" {
 		t.Fatalf("expected default value %q, got %q", "value", got.Default)
+	}
+}
+
+func TestUnmarshalDefinedStringSlice(t *testing.T) {
+	type Tag string
+	var got struct {
+		Tags []Tag `form:"tags"`
+	}
+	values := url.Values{"tags": {"first", "", "second"}}
+	if err := Unmarshal(values, &got); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if want := []Tag{"first", "", "second"}; !slices.Equal(got.Tags, want) {
+		t.Fatalf("got tags %q, want %q", got.Tags, want)
 	}
 }
 
