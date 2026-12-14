@@ -108,7 +108,7 @@ func setTo(field reflect.Value, value []string) error {
 		return bindSlice(field, value)
 	default:
 		if len(value) == 0 {
-			field.Set(reflect.Zero(field.Type()))
+			field.SetZero()
 			return nil
 		}
 		return setValue(field, value[0])
@@ -162,98 +162,40 @@ func bindValueSlice(field reflect.Value, formValue []string) error {
 	return nil
 }
 
-// bindInt binds a string to an int field
-func bindInt(field reflect.Value, formValue string, bitSize int) error {
-	if formValue == "" {
-		field.SetInt(0)
-		return nil
-	}
-	v, err := strconv.ParseInt(formValue, 10, bitSize)
-	if err != nil {
-		return fmt.Errorf("parsing int: %w", err)
-	}
-	field.SetInt(v)
-	return nil
-}
-
-// bindUint binds a string to a uint field
-func bindUint(field reflect.Value, formValue string, bitSize int) error {
-	if formValue == "" {
-		field.SetUint(0)
-		return nil
-	}
-	v, err := strconv.ParseUint(formValue, 10, bitSize)
-	if err != nil {
-		return fmt.Errorf("parsing uint: %w", err)
-	}
-	field.SetUint(v)
-	return nil
-}
-
-// bindFloat binds a string to a float field
-func bindFloat(field reflect.Value, formValue string, bitSize int) error {
-	if formValue == "" {
-		field.SetFloat(0)
-		return nil
-	}
-	v, err := strconv.ParseFloat(formValue, bitSize)
-	if err != nil {
-		return fmt.Errorf("parsing float: %w", err)
-	}
-	field.SetFloat(v)
-	return nil
-}
-
-// bindBool binds a string to a bool field
-func bindBool(field reflect.Value, formValue string) error {
-	if formValue == "" {
-		field.SetBool(false)
-		return nil
-	}
-	v, err := strconv.ParseBool(formValue)
-	if err != nil {
-		return fmt.Errorf("parsing bool: %w", err)
-	}
-	field.SetBool(v)
-	return nil
-}
-
-// setValue sets a field's value from a string
+// setValue sets a field's value from a string.
 func setValue(field reflect.Value, formValue string) error {
 	if formValue == "" {
-		field.Set(reflect.Zero(field.Type()))
+		field.SetZero()
 		return nil
 	}
 
 	switch field.Kind() {
 	case reflect.String:
 		field.SetString(formValue)
-	case reflect.Int:
-		return bindInt(field, formValue, 0)
-	case reflect.Int8:
-		return bindInt(field, formValue, 8)
-	case reflect.Int16:
-		return bindInt(field, formValue, 16)
-	case reflect.Int32:
-		return bindInt(field, formValue, 32)
-	case reflect.Int64:
-		return bindInt(field, formValue, 64)
-	case reflect.Uint:
-		return bindUint(field, formValue, 0)
-	case reflect.Uint8:
-		return bindUint(field, formValue, 8)
-	case reflect.Uint16:
-		return bindUint(field, formValue, 16)
-	case reflect.Uint32:
-		return bindUint(field, formValue, 32)
-	case reflect.Uint64:
-		return bindUint(field, formValue, 64)
-	case reflect.Float32:
-		return bindFloat(field, formValue, 32)
-	case reflect.Float64:
-		return bindFloat(field, formValue, 64)
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		v, err := strconv.ParseInt(formValue, 10, field.Type().Bits())
+		if err != nil {
+			return fmt.Errorf("parsing int: %w", err)
+		}
+		field.SetInt(v)
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		v, err := strconv.ParseUint(formValue, 10, field.Type().Bits())
+		if err != nil {
+			return fmt.Errorf("parsing uint: %w", err)
+		}
+		field.SetUint(v)
+	case reflect.Float32, reflect.Float64:
+		v, err := strconv.ParseFloat(formValue, field.Type().Bits())
+		if err != nil {
+			return fmt.Errorf("parsing float: %w", err)
+		}
+		field.SetFloat(v)
 	case reflect.Bool:
-		return bindBool(field, formValue)
+		v, err := strconv.ParseBool(formValue)
+		if err != nil {
+			return fmt.Errorf("parsing bool: %w", err)
+		}
+		field.SetBool(v)
 	default:
 		return fmt.Errorf("%w: %s", ErrUnsupportedType, field.Kind())
 	}
