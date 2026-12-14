@@ -65,14 +65,7 @@ func JSON[Request, Response any](h TypedHandlerFunc[Request, Response]) HandlerF
 //	    return httpx.JSONResponse{Data: req}, nil
 //	})
 func Render[Request any](h TypedHandlerFunc[Request, httpx.ResponseRender]) HandlerFunc {
-	var handler requestHandler[Request] = func(ctx context.Context, req Request) (httpx.ResponseRender, error) {
-		responseRender, err := h(ctx, req)
-		if err != nil {
-			return nil, err
-		}
-		return responseRender, nil
-	}
-	return handler.asHandlerFunc()
+	return requestHandler[Request](h).asHandlerFunc()
 }
 
 // R is a shortcut for Renderer function.
